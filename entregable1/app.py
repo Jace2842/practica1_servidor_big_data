@@ -1,4 +1,4 @@
-from flask import Flask, request, session, jsonify, make_response
+from flask import Flask, redirect, request, session, jsonify, make_response, url_for
 from datetime import timedelta
 
 app = Flask(__name__)
@@ -28,14 +28,18 @@ def login():
 def logout():
     session.clear()
     return jsonify({"ok": True})
+@app.route('/inseguro')
+def inseguro_index():
+    return "Página insegura"
 
-@app.route("/inseguro")
-def inseguro():
-    # Información expuesta sin autenticación ni TLS garantizado
-    return jsonify({
-        "debug": True,
-        "message": "Este endpoint no requiere sesión y puede ir por HTTP."
-    })
+@app.route('/inseguro_login/<username>')
+def inseguro_login(username):
+    # Asigna role "user" por defecto
+    resp = make_response(f"Sesión insegura iniciada para {username}.")
+    # Cookies sin firmar (vulnerable)
+    resp.set_cookie('username', username)
+    resp.set_cookie('role', 'user')
+    return resp
 
 @app.route("/seguro")
 def seguro():
